@@ -34,24 +34,17 @@ app.post("/api/todos", (req, res) => {
   res.status(201).json(todo);
 });
 
-// PUT - toggle done
-app.put("/api/todos/:id/toggle", (req, res) => {
-  const todo = todos.find((t) => t.id == req.params.id);
-  if (!todo) return res.status(404).json({ error: "کار پیدا نشد." });
-  todo.done = !todo.done;
-  res.json(todo);
-});
-
-// PUT - edit text
+// PUT - update todo (text or done)
 app.put("/api/todos/:id", (req, res) => {
   const todo = todos.find((t) => t.id == req.params.id);
   if (!todo) return res.status(404).json({ error: "کار پیدا نشد." });
 
-  const { text } = req.body;
-  if (!text || !text.trim())
+  const { text, done } = req.body;
+  if (text !== undefined && (!text || !text.trim())) {
     return res.status(400).json({ error: "متن کار الزامی است." });
-
-  todo.text = text.trim();
+  }
+  if (text !== undefined) todo.text = text.trim();
+  if (done !== undefined) todo.done = !!done;
   res.json(todo);
 });
 
