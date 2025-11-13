@@ -9,13 +9,19 @@ let currentFilter = "all";
 
 // Load todos
 async function loadTodos() {
-  let url = "/api/todos";
-  if (currentFilter === "done") url += "?done=true";
-  if (currentFilter === "not-done") url += "?done=false";
+  try {
+    let url = "/api/todos";
+    if (currentFilter === "done") url += "?done=true";
+    if (currentFilter === "not-done") url += "?done=false";
 
-  const res = await fetch(url);
-  todos = await res.json();
-  renderTodos();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("خطا در بارگذاری کارها");
+    todos = await res.json();
+    renderTodos();
+  } catch (error) {
+    console.error(error);
+    alert("مشکلی در ارتباط با سرور رخ داد!");
+  }
 }
 
 // Render todos
@@ -71,35 +77,67 @@ async function addTodo() {
   const text = taskInput.value.trim();
   if (!text) return;
 
-  await fetch("/api/todos", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text }),
-  });
-  taskInput.value = "";
-  loadTodos();
+  try {
+    const res = await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error("خطا در افزودن کار");
+    taskInput.value = "";
+    loadTodos();
+  } catch (error) {
+    console.error(error);
+    alert("مشکلی در افزودن کار رخ داد!");
+  }
 }
 
 // Toggle todo
 async function toggleTodo(id) {
-  await fetch(`/api/todos/${id}/toggle`, { method: "PUT" });
-  loadTodos();
+  try {
+    const todo = todos.find((t) => t.id === id);
+    if (!todo) return;
+    const res = await fetch(`/api/todos/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: !todo.done }),
+    });
+    if (!res.ok) throw new Error("خطا در تغییر وضعیت کار");
+    loadTodos();
+  } catch (error) {
+    console.error(error);
+    alert("مشکلی در تغییر وضعیت کار رخ داد!");
+  }
 }
 
 // Edit todo
 async function editTodo(id, text) {
-  await fetch(`/api/todos/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text }),
-  });
-  loadTodos();
+  try {
+    const res = await fetch(`/api/todos/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    if (!res.ok) throw new Error("خطا در ویرایش کار");
+    loadTodos();
+  } catch (error) {
+    console.error(error);
+    alert("مشکلی در ویرایش کار رخ داد!");
+  }
 }
 
 // Delete todo
 async function deleteTodo(id) {
-  await fetch(`/api/todos/${id}`, { method: "DELETE" });
-  loadTodos();
+  try {
+    const res = await fetch(`/api/todos/${id}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) throw new Error("خطا در حذف کار");
+    loadTodos();
+  } catch (error) {
+    console.error(error);
+    alert("مشکلی در حذف کار رخ داد!");
+  }
 }
 
 // Filter buttons
