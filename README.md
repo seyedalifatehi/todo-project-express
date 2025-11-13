@@ -50,7 +50,7 @@
 <div dir="ltr">
 
 ```
-todo-app/
+todo-project-express/
 ├── public/
 │   ├── index.html       ← رابط کاربری برنامه (HTML)
 │   ├── style.css        ← استایل و طراحی ظاهر برنامه
